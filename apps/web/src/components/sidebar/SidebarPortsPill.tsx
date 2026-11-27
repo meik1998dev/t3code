@@ -14,7 +14,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
 import { CopyIcon, EthernetPortIcon, ExternalLinkIcon, SquareIcon } from "lucide-react";
-import * as Option from "effect/Option";
+import { connectionRoutes } from "@t3tools/client-runtime/connection";
 import { memo, useState } from "react";
 
 import {
@@ -242,11 +242,9 @@ const EnvironmentPortsSection = memo(function EnvironmentPortsSection({
     connected ? agentPortsEnvironment.list({ environmentId, input: { cwdRoots, scope } }) : null,
   );
   const remote = (() => {
-    const profile = Option.getOrNull(environment.entry.profile);
     return resolveRemoteOpenState({
       target: environment.entry.target,
-      sshTarget:
-        profile !== null && profile._tag === "SshConnectionProfile" ? profile.target : null,
+      routes: connectionRoutes(environment.entry),
       remoteOpenTargets: environment.serverConfig?.remoteOpenTargets,
       isDesktopRenderer: window.desktopBridge !== undefined,
       hostEnvironmentId,
