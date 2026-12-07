@@ -4,7 +4,7 @@ This fork (`meik1998dev/t3code`) carries changes on top of upstream `pingdotgg/t
 Read this before every upstream sync. Update it in the same PR as any fork change.
 
 - Upstream remote: `pingdotgg`. Fork remote: `origin`.
-- Last synced upstream commit: `0712c3891d` (2026-11-27, `fix(server): read Unicode alternatives in RTF attachments`, v0.1.13).
+- Last synced upstream commit: `386ae072be` (2026-12-07, `test(web): remove obsolete workflow panel scenarios`, v0.1.14).
 - Fork commits since that sync: `git log --first-parent pingdotgg/main..origin/main`.
 
 Each entry says what the change does, which files carry it, how to check it after a sync,
@@ -30,37 +30,42 @@ One-time setup per clone: `git config rerere.enabled true && git config rerere.a
 
 The migration runner tracks migrations by number only. If upstream and the fork both use a
 number, a database that already ran the fork migration skips the upstream one without an error.
-This happened with upstream 48, 50–53, 54, 57–60, 68–69, 70–77, 78–80, 81–95, 96–102 and 103–119. The repair migrations below
+This happened with upstream 48, 50–53, 54, 57–60, 68–69, 70–77, 78–80, 81–95, 96–102, 103–119 and 120–133. The repair migrations below
 and `reconcileForkMigrationLedger.ts` make both upgrade paths safe.
 
 Fork migrations today:
 
 | Number | File                                         | From          |
 | ------ | -------------------------------------------- | ------------- |
-| 120    | `120_RepairUpstreamMigrationsAfterFork.ts`   | Sync repair   |
-| 121    | `121_RepairThreadTitleStateColumn.ts`        | Sync repair   |
-| 122    | `122_RepairOrchestrationV2AfterFork.ts`      | Sync repair   |
-| 123    | `123_ProjectionThreadsParentThreadId.ts`     | Agent threads |
-| 124    | `124_RepairThreadBranchPullRequestColumn.ts` | Sync repair   |
-| 125    | `125_RepairPullRequestFilesViewedTable.ts`   | Sync repair   |
-| 126    | `126_RepairThreadAutoSettleColumn.ts`        | Sync repair   |
-| 127    | `127_RepairUpstream57To60AfterFork.ts`       | Sync repair   |
+| 134    | `134_RepairUpstreamMigrationsAfterFork.ts`   | Sync repair   |
+| 135    | `135_RepairThreadTitleStateColumn.ts`        | Sync repair   |
+| 136    | `136_RepairOrchestrationV2AfterFork.ts`      | Sync repair   |
+| 137    | `137_ProjectionThreadsParentThreadId.ts`     | Agent threads |
+| 138    | `138_RepairThreadBranchPullRequestColumn.ts` | Sync repair   |
+| 139    | `139_RepairPullRequestFilesViewedTable.ts`   | Sync repair   |
+| 140    | `140_RepairThreadAutoSettleColumn.ts`        | Sync repair   |
+| 141    | `141_RepairUpstream57To60AfterFork.ts`       | Sync repair   |
 
-Upstream owns 1–119. Since upstream added a startup check (`assertV2MigrationsCanRun` in
+Upstream owns 1–133. Since upstream added a startup check (`assertV2MigrationsCanRun` in
 `Migrations.ts`), a recorded name that differs from this build's name at the same id (55 and
 up) stops the server. A repair migration cannot fix that, because the check runs before any
 migration. So a clash is fixed by `reconcileForkMigrationLedger.ts`, which runs before the
 check. Wherever an earlier generation recorded the fork block (61–68 from the v0.0.46 sync, 63–70
 from the v0.1.1 sync, 68–75 from the v0.1.1 ledger fix, 70–77 from the v0.1.3 sync, 78–85 from
-the v0.1.6 sync, 81–88 from the v0.1.7 sync, 96–103 from the v0.1.10 sync, 103–110 from the v0.1.11 sync), it replays the upstream 61–80 migrations that
+the v0.1.6 sync, 81–88 from the v0.1.7 sync, 96–103 from the v0.1.10 sync, 103–110 from the v0.1.11 sync, 120–127 from the v0.1.13 sync), it replays the upstream 61–80 migrations that
 generation skipped, safely twice, and **deletes** the fork rows. The runner then applies upstream
-81–119 normally (one transaction each) and the fork block again at 120–127, which is safe because
+81–133 normally (one transaction each) and the fork block again at 134–141, which is safe because
 every fork migration is idempotent. The ledger then matches a fresh database. Fresh databases run
-upstream 1–119 and the fork's 120–127 do nothing harmful.
+upstream 1–133 and the fork's 134–141 do nothing harmful.
 Since the v0.1.11 sync, prefer that delete-and-rerun shape over replaying new upstream migrations
 inside the reconcile: upstream's own runner gives each migration its own transaction and progress log. Older ledgers (fork block at 50–54 or 55–60) are
 left to the migrator and the startup check, because the replays need the V2 tables those
 ledgers do not have yet.
+The v0.1.14 sync added upstream 120–133 (peer link reachability errors, agent feedback error
+code, workflow receipts, tag and reference indexes, pull request thread index, scheduled task
+outcomes and prompt index, restart continuation index, pending settle scripts, message search
+cleanup, run result previews, a dropped receipt index, and stripped tool-output image bytes) and
+moved the block from 120–127 to 134–141.
 The v0.1.13 sync added upstream 103–119 (issue tracker scopes and accounts, tracked folders,
 task folders, worktree path index, deferred slash commands, agent feedback, workflows and their
 indexes, tags, mail sender, pools and run subject, layout command approvals, fork history
@@ -83,11 +88,11 @@ the 4.6 GB Mac database).
 Older history: the v0.1.1 sync added upstream 63–67 (drop unused V1 projections, canonicalise
 thread PR links, Codex usage index, settled-timestamp repair, webhook dedupe) below the fork's
 block, and moved the block from 63–70 to 68–75. The v0.0.46 sync moved the fork's old 57–60 up.
-Under today's numbers: 127 runs upstream 57 (only when `scheduled_tasks.webhook_token` is
-missing) and 58–60, and 122 runs upstream 55 (only when `orchestration_v2_events` is missing)
-and upstream 56. Both rename ledger rows to upstream's names. 126 reruns upstream 54, 125 replays
-upstream 53, 121 adds `title_state_json` for databases that recorded the fork's own 52, and 120
-reapplies upstream 50–51 for databases that recorded the fork's old 50–54. 123 keeps
+Under today's numbers: 141 runs upstream 57 (only when `scheduled_tasks.webhook_token` is
+missing) and 58–60, and 136 runs upstream 55 (only when `orchestration_v2_events` is missing)
+and upstream 56. Both rename ledger rows to upstream's names. 140 reruns upstream 54, 139 replays
+upstream 53, 135 adds `title_state_json` for databases that recorded the fork's own 52, and 134
+reapplies upstream 50–51 for databases that recorded the fork's old 50–54. 137 keeps
 `projection_threads.parent_thread_id`; the v1 thread importer
 (`orchestration-v2/legacy/LegacyV1ThreadImporter.ts`) maps it to `createdBy: "agent"` when old
 threads are copied into the new orchestrator on first start. Databases still on a ledger from
@@ -124,7 +129,7 @@ Many fork entries touch these files. Expect conflicts here on each sync.
 
 ## Remote server (VPS) deploy
 
-The fork's server side (GitHub account per repo, agent ports, and repair migrations 120–127)
+The fork's server side (GitHub account per repo, agent ports, and repair migrations 134–141)
 only runs on a machine that has the **fork build**. Every path that
 installs a server for you pulls **upstream** `t3` from npm instead: `npx t3 …`,
 `t3 service install|update`, and the desktop "SSH environment" mode. Upstream looks the
@@ -297,8 +302,8 @@ Host <hostname>.local
   agent mark. Ask that child to start another thread; it gets `capability_denied`. Change routing
   notes in Settings and confirm `orchestrator_capabilities` returns the new text.
 - Drop when: upstream adds a depth limit and routing preferences of its own.
-- Sync note (v0.1.13): `agentContextBudget.json` `mcpToolListJsonBytes` is 62167 after the
-  routing-notes sentence (upstream is 62135; it was 57331 vs 57299 at v0.1.11). A sync grows it with upstream's text, so the PR needs
+- Sync note (v0.1.14): `agentContextBudget.json` `mcpToolListJsonBytes` is 63276 after the
+  routing-notes sentence (upstream is 63244; it was 62167 vs 62135 at v0.1.13). A sync grows it with upstream's text, so the PR needs
   the `agent-context-increase` label. Raise it only with the fork's addition; run the evals before cutting text.
 
 ### Local agent worktrees are not test inputs (direct commit)
@@ -448,6 +453,8 @@ Host <hostname>.local
 - Key files: `apps/web/src/index.css`, `Sidebar.tsx`, `sidebar/SidebarUpdatePill.tsx`.
 - Check: compare row height with the pre-sync build; sidebar thread titles must read smaller
   than the chat text next to them.
+- Sync note (v0.1.14): upstream's customizable thread rows have an "agents" item that shows
+  the provider icons. The fork leaves it in place; users can hide it in the row settings.
 - Drop when: upstream ships its own smaller sidebar type scale.
 
 ### Quieter tool and thinking rows (direct commit)

@@ -130,14 +130,28 @@ import Migration0116 from "./Migrations/116_ForkHistoryMembership.ts";
 import Migration0117 from "./Migrations/117_WorkflowMailSender.ts";
 import Migration0118 from "./Migrations/118_WorkflowPools.ts";
 import Migration0119 from "./Migrations/119_WorkflowRunSubject.ts";
-import Migration0120 from "./Migrations/120_RepairUpstreamMigrationsAfterFork.ts";
-import Migration0121 from "./Migrations/121_RepairThreadTitleStateColumn.ts";
-import Migration0122 from "./Migrations/122_RepairOrchestrationV2AfterFork.ts";
-import Migration0123 from "./Migrations/123_ProjectionThreadsParentThreadId.ts";
-import Migration0124 from "./Migrations/124_RepairThreadBranchPullRequestColumn.ts";
-import Migration0125 from "./Migrations/125_RepairPullRequestFilesViewedTable.ts";
-import Migration0126 from "./Migrations/126_RepairThreadAutoSettleColumn.ts";
-import Migration0127 from "./Migrations/127_RepairUpstream57To60AfterFork.ts";
+import Migration0120 from "./Migrations/120_PeerLinkReachabilityErrors.ts";
+import Migration0121 from "./Migrations/121_AgentFeedbackErrorCode.ts";
+import Migration0122 from "./Migrations/122_WorkflowOpenedRunReceipts.ts";
+import Migration0123 from "./Migrations/123_WorkflowRunTagIndex.ts";
+import Migration0124 from "./Migrations/124_PullRequestThreadIndex.ts";
+import Migration0125 from "./Migrations/125_WorkflowRunReferenceLookup.ts";
+import Migration0126 from "./Migrations/126_ScheduledTaskPendingOutcome.ts";
+import Migration0127 from "./Migrations/127_ScheduledRunPromptIndex.ts";
+import Migration0128 from "./Migrations/128_RunRestartContinuationIndex.ts";
+import Migration0129 from "./Migrations/129_PendingSettleScripts.ts";
+import Migration0130 from "./Migrations/130_CleanMessageSearchIndex.ts";
+import Migration0131 from "./Migrations/131_WorkflowRunResultPreviews.ts";
+import Migration0132 from "./Migrations/132_DropCommandReceiptSequenceIndex.ts";
+import Migration0133 from "./Migrations/133_StripStoredToolOutputImageBytes.ts";
+import Migration0134 from "./Migrations/134_RepairUpstreamMigrationsAfterFork.ts";
+import Migration0135 from "./Migrations/135_RepairThreadTitleStateColumn.ts";
+import Migration0136 from "./Migrations/136_RepairOrchestrationV2AfterFork.ts";
+import Migration0137 from "./Migrations/137_ProjectionThreadsParentThreadId.ts";
+import Migration0138 from "./Migrations/138_RepairThreadBranchPullRequestColumn.ts";
+import Migration0139 from "./Migrations/139_RepairPullRequestFilesViewedTable.ts";
+import Migration0140 from "./Migrations/140_RepairThreadAutoSettleColumn.ts";
+import Migration0141 from "./Migrations/141_RepairUpstream57To60AfterFork.ts";
 import { reconcileForkMigrationLedger } from "./reconcileForkMigrationLedger.ts";
 
 const migrationEntries = [
@@ -261,16 +275,30 @@ const migrationEntries = [
   [117, "WorkflowMailSender", Migration0117],
   [118, "WorkflowPools", Migration0118],
   [119, "WorkflowRunSubject", Migration0119],
-  // Spindle fork migrations, recorded at 61-68 up to 103-110 by earlier
+  [120, "PeerLinkReachabilityErrors", Migration0120],
+  [121, "AgentFeedbackErrorCode", Migration0121],
+  [122, "WorkflowOpenedRunReceipts", Migration0122],
+  [123, "WorkflowRunTagIndex", Migration0123],
+  [124, "PullRequestThreadIndex", Migration0124],
+  [125, "WorkflowRunReferenceLookup", Migration0125],
+  [126, "ScheduledTaskPendingOutcome", Migration0126],
+  [127, "ScheduledRunPromptIndex", Migration0127],
+  [128, "RunRestartContinuationIndex", Migration0128],
+  [129, "PendingSettleScripts", Migration0129],
+  [130, "CleanMessageSearchIndex", Migration0130],
+  [131, "WorkflowRunResultPreviews", Migration0131],
+  [132, "DropCommandReceiptSequenceIndex", Migration0132],
+  [133, "StripStoredToolOutputImageBytes", Migration0133],
+  // Spindle fork migrations, recorded at 61-68 up to 120-127 by earlier
   // syncs. reconcileForkMigrationLedger drops those rows so these run again. See FORK.md "Migrations".
-  [120, "RepairUpstreamMigrationsAfterFork", Migration0120],
-  [121, "RepairThreadTitleStateColumn", Migration0121],
-  [122, "RepairOrchestrationV2AfterFork", Migration0122],
-  [123, "ProjectionThreadsParentThreadId", Migration0123],
-  [124, "RepairThreadBranchPullRequestColumn", Migration0124],
-  [125, "RepairPullRequestFilesViewedTable", Migration0125],
-  [126, "RepairThreadAutoSettleColumn", Migration0126],
-  [127, "RepairUpstream57To60AfterFork", Migration0127],
+  [134, "RepairUpstreamMigrationsAfterFork", Migration0134],
+  [135, "RepairThreadTitleStateColumn", Migration0135],
+  [136, "RepairOrchestrationV2AfterFork", Migration0136],
+  [137, "ProjectionThreadsParentThreadId", Migration0137],
+  [138, "RepairThreadBranchPullRequestColumn", Migration0138],
+  [139, "RepairPullRequestFilesViewedTable", Migration0139],
+  [140, "RepairThreadAutoSettleColumn", Migration0140],
+  [141, "RepairUpstream57To60AfterFork", Migration0141],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);

@@ -86,12 +86,12 @@ const AgentPortRow = memo(function AgentPortRow({
   const canOpenHere = remote.mode === "local-exec" || threadRef !== null;
 
   const copyTunnel = (command: string) =>
-    copyText(gt("Tunnel command copied"), gt("Could not copy tunnel command"), command);
+    copyText(gt`Tunnel command copied`, gt`Could not copy tunnel command`, command);
 
   const handleOpen = () => {
     if (canOpenHere) {
       void openLink(url, threadRef === null ? {} : { threadRef }).catch(() => {
-        toastManager.add({ type: "error", title: gt("Could not open {url}", { url }) });
+        toastManager.add({ type: "error", title: gt`Could not open ${{ url }}` });
       });
       return;
     }
@@ -103,7 +103,7 @@ const AgentPortRow = memo(function AgentPortRow({
       copyTunnel(tunnel);
       return;
     }
-    copyText(gt("URL copied"), gt("Could not copy URL"), url);
+    copyText(gt`URL copied`, gt`Could not copy URL`, url);
   };
 
   const handleStop = () => {
@@ -115,16 +115,16 @@ const AgentPortRow = memo(function AgentPortRow({
     })
       .then((result) => {
         if (result._tag === "Success" && result.value.stopped) {
-          toastManager.add({ type: "success", title: gt("Stopped :{port}", { port: port.port }) });
+          toastManager.add({ type: "success", title: gt`Stopped :${{ port: port.port }}` });
           return;
         }
         toastManager.add({
           type: "error",
-          title: gt("Could not stop :{port}", { port: port.port }),
+          title: gt`Could not stop :${{ port: port.port }}`,
           description:
             result._tag === "Success"
-              ? gt("The process is not an agent port any more. The list was refreshed.")
-              : gt("The environment did not accept the request."),
+              ? gt`The process is not an agent port any more. The list was refreshed.`
+              : gt`The environment did not accept the request.`,
         });
       })
       .finally(() => setIsStopping(false));
@@ -133,11 +133,11 @@ const AgentPortRow = memo(function AgentPortRow({
   const canStop = port.origin !== "system";
   const owned = ownerLabel(owner, port.cwd);
   const primaryTitle = canOpenHere
-    ? gt("Open {url}", { url })
+    ? gt`Open ${{ url }}`
     : tunnel === null
-      ? gt("No SSH route to this environment")
-      : gt("Copy: {command}", { command: tunnel });
-  const copyLabel = tunnel === null ? gt("Copy URL") : gt("Copy SSH tunnel command");
+      ? gt`No SSH route to this environment`
+      : gt`Copy: ${{ command: tunnel }}`;
+  const copyLabel = tunnel === null ? gt`Copy URL` : gt`Copy SSH tunnel command`;
 
   return (
     <div className="group/port flex items-center gap-1 rounded-md px-1 py-0.5 hover:bg-sidebar-row-hover">
@@ -196,7 +196,7 @@ const AgentPortRow = memo(function AgentPortRow({
             render={
               <button
                 type="button"
-                aria-label={gt("Stop the process on port {port}", { port: port.port })}
+                aria-label={gt`Stop the process on port ${{ port: port.port }}`}
                 aria-disabled={isStopping || undefined}
                 className={cn(
                   "inline-flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground outline-hidden focus-visible:opacity-100 group-hover/port:opacity-100",
@@ -212,11 +212,8 @@ const AgentPortRow = memo(function AgentPortRow({
           />
           <TooltipPopup align="end" side="top">
             {isStopping
-              ? gt("Stopping…")
-              : gt("Stop {command} (pid {pid})", {
-                  command: formatAgentPortCommand(port),
-                  pid: port.pid,
-                })}
+              ? gt`Stopping…`
+              : gt`Stop ${{ command: formatAgentPortCommand(port) }} (pid ${{ pid: port.pid }})`}
           </TooltipPopup>
         </Tooltip>
       ) : null}
@@ -256,22 +253,22 @@ const EnvironmentPortsSection = memo(function EnvironmentPortsSection({
   const usageLine = formatAgentPortsUsage(query.data?.usage);
 
   const status = !connected
-    ? gt("offline", { $context: "environment connection state" })
+    ? gt({ context: "environment connection state" })`offline`
     : query.error !== null
-      ? gt("unavailable", { $context: "port scan state" })
+      ? gt({ context: "port scan state" })`unavailable`
       : query.data === null
-        ? gt("scanning…")
+        ? gt`scanning…`
         : !query.data.supported
-          ? gt("not supported here")
+          ? gt`not supported here`
           : count === 0
             ? scope === "all"
-              ? gt("no ports")
-              : gt("no agent ports")
+              ? gt`no ports`
+              : gt`no agent ports`
             : null;
 
   return (
     <section
-      aria-label={gt("{environment} ports", { environment: environment.label })}
+      aria-label={gt`${{ environment: environment.label }} ports`}
       className="flex flex-col gap-0.5"
     >
       <header className="flex flex-col gap-0.5 px-1 pt-1 pb-0.5">
@@ -309,8 +306,8 @@ export function SidebarPortsPill() {
   const { environments } = useEnvironments();
   const gt = useGT();
   const scope: AgentPortsScope = showAll ? "all" : "agent";
-  const tooltip = gt("Agent ports");
-  const title = showAll ? gt("All ports") : tooltip;
+  const tooltip = gt`Agent ports`;
+  const title = showAll ? gt`All ports` : tooltip;
 
   const trigger = (
     <button
@@ -346,7 +343,7 @@ export function SidebarPortsPill() {
             <div className="flex items-center justify-between gap-2 px-1 pb-1">
               <span className="text-xs font-medium text-sidebar-foreground">{title}</span>
               <div className="flex items-center gap-2">
-                <span className="text-2xs text-muted-foreground">{gt("refreshes every 4 s")}</span>
+                <span className="text-2xs text-muted-foreground">{gt`refreshes every 4 s`}</span>
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -361,14 +358,14 @@ export function SidebarPortsPill() {
                         )}
                         onClick={() => setShowAll(!showAll)}
                       >
-                        {gt("All", { $context: "show every listening port" })}
+                        {gt({ context: "show every listening port" })`All`}
                       </button>
                     }
                   />
                   <TooltipPopup align="end" side="top">
                     {showAll
-                      ? gt("Show only ports agent sessions opened")
-                      : gt("Show every listening port, system services included")}
+                      ? gt`Show only ports agent sessions opened`
+                      : gt`Show every listening port, system services included`}
                   </TooltipPopup>
                 </Tooltip>
               </div>
@@ -376,9 +373,7 @@ export function SidebarPortsPill() {
             {open ? (
               <div className="flex max-h-80 flex-col gap-1 overflow-y-auto">
                 {environments.length === 0 ? (
-                  <p className="px-1 py-2 text-xs text-muted-foreground">
-                    {gt("No environments.")}
-                  </p>
+                  <p className="px-1 py-2 text-xs text-muted-foreground">{gt`No environments.`}</p>
                 ) : (
                   environments.map((environment) => (
                     <EnvironmentPortsSection

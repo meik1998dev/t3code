@@ -186,18 +186,6 @@ describe("GitHubCredentials", () => {
     }).pipe(Effect.provide(layer));
   });
 
-  it.effect("keeps a host turned off even with a token saved in Settings", () => {
-    const { layer } = harness({ "github.com": { enabled: false } }, [], {
-      "github.com": "saved-token",
-    });
-    return Effect.gen(function* () {
-      const credentials = yield* GitHubCredentials.GitHubCredentials;
-      expect((yield* Effect.flip(credentials.get("github.com")))._tag).toBe(
-        "GitHubHostDisabledError",
-      );
-    }).pipe(Effect.provide(layer));
-  });
-
   // Fork: `gh.account` in a repository picks the login for requests about that repository.
   it.effect("uses a repository's gh.account over Settings, the environment and the pin", () => {
     vi.stubEnv("GH_TOKEN", "env-token");

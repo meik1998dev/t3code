@@ -7,7 +7,7 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 export function AgentStartedIcon({ selected = false }: { readonly selected?: boolean }) {
   const gt = useGT();
   return (
-    <View accessible accessibilityLabel={gt("Started by an agent")}>
+    <View accessible accessibilityLabel={gt`Started by an agent`}>
       <SymbolView
         name="robot"
         size={11}
