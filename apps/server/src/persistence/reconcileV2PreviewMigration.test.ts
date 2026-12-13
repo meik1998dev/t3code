@@ -112,15 +112,18 @@ describe("V2 preview upgrade", () => {
         [131, "WorkflowRunResultPreviews"],
         [132, "DropCommandReceiptSequenceIndex"],
         [133, "StripStoredToolOutputImageBytes"],
+        [134, "RefreshLinkLabelSearchText"],
+        [135, "ScheduledTaskGateScript"],
+        [136, "DropUnusedNodeAndTurnItemIndexes"],
         // Spindle fork migrations (FORK.md "Migrations").
-        [134, "RepairUpstreamMigrationsAfterFork"],
-        [135, "RepairThreadTitleStateColumn"],
-        [136, "RepairOrchestrationV2AfterFork"],
-        [137, "ProjectionThreadsParentThreadId"],
-        [138, "RepairThreadBranchPullRequestColumn"],
-        [139, "RepairPullRequestFilesViewedTable"],
-        [140, "RepairThreadAutoSettleColumn"],
-        [141, "RepairUpstream57To60AfterFork"],
+        [137, "RepairUpstreamMigrationsAfterFork"],
+        [138, "RepairThreadTitleStateColumn"],
+        [139, "RepairOrchestrationV2AfterFork"],
+        [140, "ProjectionThreadsParentThreadId"],
+        [141, "RepairThreadBranchPullRequestColumn"],
+        [142, "RepairPullRequestFilesViewedTable"],
+        [143, "RepairThreadAutoSettleColumn"],
+        [144, "RepairUpstream57To60AfterFork"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
       assert.deepStrictEqual(yield* sql`SELECT * FROM orchestration_v2_legacy_imports`, imports);

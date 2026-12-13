@@ -4,14 +4,14 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 
 import { migrationManifest, runMigrations } from "./Migrations.ts";
-import repairUpstreamMigrations from "./Migrations/134_RepairUpstreamMigrationsAfterFork.ts";
-import repairThreadTitleState from "./Migrations/135_RepairThreadTitleStateColumn.ts";
-import repairOrchestrationV2 from "./Migrations/136_RepairOrchestrationV2AfterFork.ts";
-import parentThreadId from "./Migrations/137_ProjectionThreadsParentThreadId.ts";
-import repairBranchPullRequest from "./Migrations/138_RepairThreadBranchPullRequestColumn.ts";
-import repairFilesViewed from "./Migrations/139_RepairPullRequestFilesViewedTable.ts";
-import repairAutoSettle from "./Migrations/140_RepairThreadAutoSettleColumn.ts";
-import repairUpstream57To60 from "./Migrations/141_RepairUpstream57To60AfterFork.ts";
+import repairUpstreamMigrations from "./Migrations/137_RepairUpstreamMigrationsAfterFork.ts";
+import repairThreadTitleState from "./Migrations/138_RepairThreadTitleStateColumn.ts";
+import repairOrchestrationV2 from "./Migrations/139_RepairOrchestrationV2AfterFork.ts";
+import parentThreadId from "./Migrations/140_ProjectionThreadsParentThreadId.ts";
+import repairBranchPullRequest from "./Migrations/141_RepairThreadBranchPullRequestColumn.ts";
+import repairFilesViewed from "./Migrations/142_RepairPullRequestFilesViewedTable.ts";
+import repairAutoSettle from "./Migrations/143_RepairThreadAutoSettleColumn.ts";
+import repairUpstream57To60 from "./Migrations/144_RepairUpstream57To60AfterFork.ts";
 
 const FORK_MIGRATIONS = [
   ["RepairUpstreamMigrationsAfterFork", repairUpstreamMigrations],
@@ -41,8 +41,8 @@ const assertNormalized = Effect.fn(function* (forkFirstId: number) {
   const forkRows = ledger.filter((row) => FORK_MIGRATIONS.some(([name]) => name === row.name));
   assert.deepStrictEqual(
     forkRows.map((row) => row.migration_id),
-    Array.from({ length: FORK_MIGRATIONS.length }, (_, index) => 134 + index),
-    `fork rows recorded at ${forkFirstId} were not moved onto 134-141`,
+    Array.from({ length: FORK_MIGRATIONS.length }, (_, index) => 137 + index),
+    `fork rows recorded at ${forkFirstId} were not moved onto 137-144`,
   );
   assert.deepStrictEqual(yield* runMigrations(), []);
 });
@@ -86,7 +86,7 @@ const freshDatabase = <A, E>(name: string, body: () => Effect.Effect<A, E, SqlCl
     it.effect(name, body);
   });
 
-freshDatabase("moves fork rows 61-68 to 134-141 and applies upstream 61-133", () =>
+freshDatabase("moves fork rows 61-68 to 137-144 and applies upstream 61-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     yield* runMigrations({ toMigrationInclusive: 60 });
@@ -99,14 +99,14 @@ freshDatabase("moves fork rows 61-68 to 134-141 and applies upstream 61-133", ()
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 81 }, (_, index) => 61 + index),
+      Array.from({ length: 84 }, (_, index) => 61 + index),
     );
     assert.deepStrictEqual(yield* schemaNames(), EXPECTED_SCHEMA_NAMES);
     yield* assertNormalized(61);
   }),
 );
 
-freshDatabase("moves fork rows 63-70 to 134-141 and applies upstream 63-133", () =>
+freshDatabase("moves fork rows 63-70 to 137-144 and applies upstream 63-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     yield* runMigrations({ toMigrationInclusive: 60 });
@@ -125,13 +125,13 @@ freshDatabase("moves fork rows 63-70 to 134-141 and applies upstream 63-133", ()
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 79 }, (_, index) => 63 + index),
+      Array.from({ length: 82 }, (_, index) => 63 + index),
     );
     yield* assertNormalized(63);
   }),
 );
 
-freshDatabase("moves fork rows 68-75 to 134-141 and applies upstream 68-133", () =>
+freshDatabase("moves fork rows 68-75 to 137-144 and applies upstream 68-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     // A fork database as the v0.1.1 ledger fix left it: upstream 1-67 are
@@ -145,14 +145,14 @@ freshDatabase("moves fork rows 68-75 to 134-141 and applies upstream 68-133", ()
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 74 }, (_, index) => 68 + index),
+      Array.from({ length: 77 }, (_, index) => 68 + index),
     );
     assert.deepStrictEqual(yield* schemaNames(), EXPECTED_SCHEMA_NAMES);
     yield* assertNormalized(68);
   }),
 );
 
-freshDatabase("moves fork rows 70-77 to 134-141 and applies upstream 70-133", () =>
+freshDatabase("moves fork rows 70-77 to 137-144 and applies upstream 70-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     // A fork database as the v0.1.3 sync left it: upstream 1-69 are recorded,
@@ -166,14 +166,14 @@ freshDatabase("moves fork rows 70-77 to 134-141 and applies upstream 70-133", ()
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 72 }, (_, index) => 70 + index),
+      Array.from({ length: 75 }, (_, index) => 70 + index),
     );
     assert.deepStrictEqual(yield* schemaNames(), EXPECTED_SCHEMA_NAMES);
     yield* assertNormalized(70);
   }),
 );
 
-freshDatabase("moves fork rows 78-85 to 134-141 and applies upstream 78-133", () =>
+freshDatabase("moves fork rows 78-85 to 137-144 and applies upstream 78-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     // A fork database as the v0.1.6 sync left it: upstream 1-77 are recorded,
@@ -187,7 +187,7 @@ freshDatabase("moves fork rows 78-85 to 134-141 and applies upstream 78-133", ()
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 64 }, (_, index) => 78 + index),
+      Array.from({ length: 67 }, (_, index) => 78 + index),
     );
     assert.deepStrictEqual(yield* schemaNames(), EXPECTED_SCHEMA_NAMES);
     const columns = yield* sql<{ readonly name: string }>`PRAGMA table_info(scheduled_tasks)`;
@@ -196,7 +196,7 @@ freshDatabase("moves fork rows 78-85 to 134-141 and applies upstream 78-133", ()
   }),
 );
 
-freshDatabase("moves fork rows 81-88 to 134-141 and applies upstream 81-133", () =>
+freshDatabase("moves fork rows 81-88 to 137-144 and applies upstream 81-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     // A fork database as the v0.1.7 sync left it: upstream 1-80 are recorded,
@@ -210,7 +210,7 @@ freshDatabase("moves fork rows 81-88 to 134-141 and applies upstream 81-133", ()
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 61 }, (_, index) => 81 + index),
+      Array.from({ length: 64 }, (_, index) => 81 + index),
     );
     const columns = yield* sql<{ readonly name: string }>`PRAGMA table_info(projection_projects)`;
     assert.isTrue(columns.some((column) => column.name === "has_custom_title"));
@@ -218,7 +218,7 @@ freshDatabase("moves fork rows 81-88 to 134-141 and applies upstream 81-133", ()
   }),
 );
 
-freshDatabase("moves fork rows 96-103 to 134-141 and applies upstream 96-133", () =>
+freshDatabase("moves fork rows 96-103 to 137-144 and applies upstream 96-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     // A fork database as the v0.1.10 sync left it: upstream 1-95 are recorded,
@@ -232,13 +232,13 @@ freshDatabase("moves fork rows 96-103 to 134-141 and applies upstream 96-133", (
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 46 }, (_, index) => 96 + index),
+      Array.from({ length: 49 }, (_, index) => 96 + index),
     );
     yield* assertNormalized(96);
   }),
 );
 
-freshDatabase("moves fork rows 103-110 to 134-141 and applies upstream 103-133", () =>
+freshDatabase("moves fork rows 103-110 to 137-144 and applies upstream 103-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     // A fork database as the v0.1.11 sync left it: upstream 1-102 are recorded,
@@ -252,13 +252,13 @@ freshDatabase("moves fork rows 103-110 to 134-141 and applies upstream 103-133",
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 39 }, (_, index) => 103 + index),
+      Array.from({ length: 42 }, (_, index) => 103 + index),
     );
     yield* assertNormalized(103);
   }),
 );
 
-freshDatabase("moves fork rows 120-127 to 134-141 and applies upstream 120-133", () =>
+freshDatabase("moves fork rows 120-127 to 137-144 and applies upstream 120-136", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     // A fork database as the v0.1.13 sync left it: upstream 1-119 are recorded,
@@ -272,8 +272,28 @@ freshDatabase("moves fork rows 120-127 to 134-141 and applies upstream 120-133",
     const ran = yield* runMigrations();
     assert.deepStrictEqual(
       ran.map(([id]) => id),
-      Array.from({ length: 22 }, (_, index) => 120 + index),
+      Array.from({ length: 25 }, (_, index) => 120 + index),
     );
     yield* assertNormalized(120);
+  }),
+);
+
+freshDatabase("moves fork rows 134-141 to 137-144 and applies upstream 134-136", () =>
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    // A fork database as the v0.1.14 sync left it: upstream 1-133 are recorded,
+    // and the fork block sits on 134-141.
+    yield* runMigrations({ toMigrationInclusive: 133 });
+    for (const [, migration] of FORK_MIGRATIONS) yield* migration;
+    for (const [id, name] of forkLedger(134)) {
+      yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (${id}, ${name})`;
+    }
+
+    const ran = yield* runMigrations();
+    assert.deepStrictEqual(
+      ran.map(([id]) => id),
+      Array.from({ length: 11 }, (_, index) => 134 + index),
+    );
+    yield* assertNormalized(134);
   }),
 );

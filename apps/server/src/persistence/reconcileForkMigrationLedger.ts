@@ -25,7 +25,7 @@ import ScheduledTaskThreadMode from "./Migrations/080_ScheduledTaskThreadMode.ts
 
 // The runner only runs ids above the highest recorded one, so every upstream
 // migration numbered below the fork's block was skipped on a fork database.
-// Generations: 61-68, 63-70, 68-75, 70-77, 78-85, 81-88, 96-103, 103-110, 120-127, now 134-141. See FORK.md "Migrations".
+// Generations: 61-68, 63-70, 68-75, 70-77, 78-85, 81-88, 96-103, 103-110, 120-127, 134-141, now 137-144. See FORK.md "Migrations".
 const FORK_NAMES = [
   "RepairUpstreamMigrationsAfterFork",
   "RepairThreadTitleStateColumn",
@@ -36,8 +36,60 @@ const FORK_NAMES = [
   "RepairThreadAutoSettleColumn",
   "RepairUpstream57To60AfterFork",
 ] as const;
-const FORK_FIRST_ID = 134;
+const FORK_FIRST_ID = 137;
 const FORK_OLDEST_GENERATION_ID = 61;
+
+// Upstream 61-80, which a generation that put the fork block on those ids skipped.
+const REPLAYED_UPSTREAM = [
+  [61, "PullRequestReviewGuides"],
+  [62, "ThreadFailureLookupIndex"],
+  [63, "DropUnusedV1Projections"],
+  [64, "CanonicalizeThreadPullRequestLinks"],
+  [65, "CodexUsageNativeTurnIndex"],
+  [66, "RepairClientSettlementTimestamps"],
+  [67, "WebhookDedupe"],
+  [68, "ShellStopRequestIndex"],
+  [69, "ThreadMessageSearch"],
+  [70, "PeerLinks"],
+  [71, "PeerLinkFence"],
+  [72, "WaitingLinkRequestIndex"],
+  [73, "ActiveTurnItemIndexes"],
+  [74, "ExcludeAttachmentPlaceholdersFromSearch"],
+  [75, "SubagentDeliveryState"],
+  [76, "ProjectionProjectsPinArchive"],
+  [77, "RepairBooleanSettledOverride"],
+  [78, "DropOrchestrationEventCorrelationIndex"],
+  [79, "DelegatedRecoveryIndexes"],
+  [80, "ScheduledTaskThreadMode"],
+] as const;
+
+type MigrationRow = { readonly id: number; readonly name: string };
+
+// Ledgers from before the v0.0.46 sync (fork block at 50-54 or 55-60) predate the V2 schema the
+// replays index. The migrator and the fork's own repairs handle the first; the startup check
+// refuses the second.
+const isOlderGeneration = (forkStart: number | undefined): forkStart is number =>
+  forkStart !== undefined && forkStart >= FORK_OLDEST_GENERATION_ID && forkStart < FORK_FIRST_ID;
+
+/**
+ * The history as reconcileForkMigrationLedger leaves it. The startup check reads this before
+ * anything is written, the way it reads reconciledV2PreviewHistory. Returns the same array when
+ * there is nothing to reconcile.
+ */
+export function reconciledForkHistory(
+  history: ReadonlyArray<MigrationRow>,
+): ReadonlyArray<MigrationRow> {
+  const forkStart = history.find((row) => row.name === FORK_NAMES[0])?.id;
+  if (!isOlderGeneration(forkStart)) return history;
+  const recorded = new Set(history.map((row) => row.name));
+  return [
+    ...history.filter((row) => FORK_NAMES[row.id - forkStart] !== row.name),
+    ...REPLAYED_UPSTREAM.filter(([, name]) => !recorded.has(name)).map(([id, name]) => ({
+      id,
+      name,
+    })),
+  ].toSorted((left, right) => left.id - right.id);
+}
 
 /**
  * Upstream's migrations 64 and 66 decode JSON through a Schema, so replaying
@@ -72,16 +124,7 @@ export const reconcileForkMigrationLedger = Effect.fn("reconcileForkMigrationLed
           WHERE name = 'RepairUpstreamMigrationsAfterFork'
         `;
       const forkStart = marker[0]?.migration_id;
-      // Ledgers from before the v0.0.46 sync (fork block at 50-54 or 55-60) predate the V2
-      // schema the replays below index. The migrator and the fork's own repairs handle the
-      // first; the startup check refuses the second.
-      if (
-        forkStart === undefined ||
-        forkStart < FORK_OLDEST_GENERATION_ID ||
-        forkStart >= FORK_FIRST_ID
-      ) {
-        return [];
-      }
+      if (!isOlderGeneration(forkStart)) return [];
 
       // Keyed by name, not id: a fork row sits on the id an upstream migration
       // needs, so an id check would report upstream as applied when it is not.

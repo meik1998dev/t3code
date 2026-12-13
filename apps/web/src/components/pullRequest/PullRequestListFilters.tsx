@@ -116,9 +116,13 @@ export function PullRequestSearchInput({
   label: string;
   placeholder: string;
   onChange: (value: string) => void;
-  onSubmit: (value: string) => void;
+  /** Returns true when it acted on the value instead of searching it, which empties the field. */
+  onSubmit: (value: string) => boolean | void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const submit = (next: string) => {
+    if (onSubmit(next) === true) setDraft("");
+  };
   return (
     <InputGroup className="min-w-0 flex-1 **:[input]:h-9 sm:**:[input]:h-8">
       <InputGroupAddon>
@@ -135,12 +139,12 @@ export function PullRequestSearchInput({
           setDraft(event.currentTarget.value);
           onChange(event.currentTarget.value);
           if ((event.nativeEvent as InputEvent).inputType === "insertFromPaste") {
-            onSubmit(event.currentTarget.value);
+            submit(event.currentTarget.value);
           }
         }}
         onKeyDown={(event) => {
           const composing = event.nativeEvent.isComposing || event.keyCode === 229;
-          if (event.key === "Enter" && !composing) onSubmit(event.currentTarget.value);
+          if (event.key === "Enter" && !composing) submit(event.currentTarget.value);
           if (event.key !== "Escape" || event.defaultPrevented) return;
           if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
           if (!composing && !event.currentTarget.value) return;
@@ -245,7 +249,14 @@ function PullRequestFilterRadioGroup<Value extends string>({
           </MenuRadioItem>
         );
         if (!option.unavailable) return item;
-        return <SharedTooltipTrigger key={option.value} render={item} label={option.unavailable} />;
+        return (
+          <SharedTooltipTrigger
+            key={option.value}
+            render={item}
+            label={option.unavailable}
+            disabled={false}
+          />
+        );
       })}
     </MenuRadioGroup>
   );
@@ -727,11 +738,12 @@ export function PullRequestFiltersMenu({
   const gt = useGT();
   const resolve = useMessages();
   const selectedLabels = (filters.labels ?? []).flatMap((group) => group);
+  const showsServerFilter = serverOptions.length > 2;
   const filterCount = [
     state !== "open",
     involvement !== "all",
     host,
-    server,
+    showsServerFilter && server,
     projectIds.length > 0,
     filters.draft,
     filters.review,
@@ -829,7 +841,7 @@ export function PullRequestFiltersMenu({
             />
           </>
         ) : null}
-        {serverOptions.length > 2 ? (
+        {showsServerFilter ? (
           <>
             <MenuSeparator />
             <PullRequestFilterRadioSubmenu

@@ -89,10 +89,7 @@ function resolvePreferenceStorage(
 }
 
 export function pullRequestListPreferences(
-  search: (
-    | PullRequestListPreferences
-    | Schema.Schema.Type<typeof PullRequestListPreferencesSchema>
-  ) & {
+  search: (PullRequestListPreferences | typeof PullRequestListPreferencesSchema.Type) & {
     /** Accepted so a saved single-project scope, or a link carrying one, still narrows. */
     readonly projectId?: ProjectId | undefined;
   },
