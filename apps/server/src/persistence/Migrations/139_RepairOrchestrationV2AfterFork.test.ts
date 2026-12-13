@@ -41,7 +41,7 @@ it.layer(NodeSqliteClient.layer({ filename: ":memory:" }))(
         // database must first open in the v0.0.46 build (see FORK.md "Migrations").
         // The repairs themselves are still checked by calling them directly.
         const refused = yield* Effect.flip(runMigrations());
-        assert.include(refused.message, "would skip required schema migrations");
+        assert.include(refused.message, "migration history would skip 55_OrchestrationV2");
         yield* repairOrchestrationV2;
         yield* repairUpstream57To60;
         const v2Tables = yield* sql<{ readonly name: string }>`

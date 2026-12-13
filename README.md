@@ -1,12 +1,12 @@
-<p align="center"><img src="assets/prod/black-universal-1024.png" width="96" alt="Spindle" /></p>
+<p align="center"><img src="assets/prod/black-universal-1024.png" width="96" alt="T3 Code" /></p>
 
-# Spindle
+# T3 Code (meik1998dev fork)
 
 A focused, open-source workspace for directing coding agents. Run independent
 threads, branch conversations into worktrees, route tasks to different models,
 and follow their progress across desktop, web, and mobile.
 
-Spindle is a fork of [T3 Code](https://github.com/pingdotgg/t3code), with additions
+This is a fork of [T3 Code](https://github.com/pingdotgg/t3code), with additions
 for agent-to-agent thread orchestration, checkpoint and compaction forks, task
 visibility and multi-project workflows.
 
@@ -31,7 +31,7 @@ Desktop builds live in the [fork's releases](https://github.com/meik1998dev/t3co
 when published. See [installation](docs/user/install.md) for build options.
 
 The upstream `npx t3`, package-manager listings, hosted website, and app-store
-listings still distribute T3 Code, not Spindle. The existing `.t3` data directory,
+listings distribute upstream T3 Code, not this fork. The existing `.t3` data directory,
 `t3` CLI, package namespaces, and connection identifiers remain compatible.
 
 ## Documentation
@@ -43,7 +43,7 @@ listings still distribute T3 Code, not Spindle. The existing `.t3` data director
 - [Permission modes](./docs/user/permission-modes.md)
 - [Source control integrations](./docs/user/source-control.md)
 - Multiple accounts: [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md)
-- [Run Spindle as a background service](./docs/user/background-service.md)
+- [Run T3 Code as a background service](./docs/user/background-service.md)
 - [FAQ](./docs/user/faq.md)
 
 [All docs](./docs/README.md) has the full list.

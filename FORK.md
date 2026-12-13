@@ -4,7 +4,7 @@ This fork (`meik1998dev/t3code`) carries changes on top of upstream `pingdotgg/t
 Read this before every upstream sync. Update it in the same PR as any fork change.
 
 - Upstream remote: `pingdotgg`. Fork remote: `origin`.
-- Last synced upstream commit: `386ae072be` (2026-12-07, `test(web): remove obsolete workflow panel scenarios`, v0.1.14).
+- Last synced upstream commit: `3e5c575acc` (2026-12-13, `fix(mobile): keep queued messages in order when an attachment upload retries`, v0.1.16).
 - Fork commits since that sync: `git log --first-parent pingdotgg/main..origin/main`.
 
 Each entry says what the change does, which files carry it, how to check it after a sync,
@@ -30,37 +30,42 @@ One-time setup per clone: `git config rerere.enabled true && git config rerere.a
 
 The migration runner tracks migrations by number only. If upstream and the fork both use a
 number, a database that already ran the fork migration skips the upstream one without an error.
-This happened with upstream 48, 50–53, 54, 57–60, 68–69, 70–77, 78–80, 81–95, 96–102, 103–119 and 120–133. The repair migrations below
+This happened with upstream 48, 50–53, 54, 57–60, 68–69, 70–77, 78–80, 81–95, 96–102, 103–119, 120–133 and 134–136. The repair migrations below
 and `reconcileForkMigrationLedger.ts` make both upgrade paths safe.
 
 Fork migrations today:
 
 | Number | File                                         | From          |
 | ------ | -------------------------------------------- | ------------- |
-| 134    | `134_RepairUpstreamMigrationsAfterFork.ts`   | Sync repair   |
-| 135    | `135_RepairThreadTitleStateColumn.ts`        | Sync repair   |
-| 136    | `136_RepairOrchestrationV2AfterFork.ts`      | Sync repair   |
-| 137    | `137_ProjectionThreadsParentThreadId.ts`     | Agent threads |
-| 138    | `138_RepairThreadBranchPullRequestColumn.ts` | Sync repair   |
-| 139    | `139_RepairPullRequestFilesViewedTable.ts`   | Sync repair   |
-| 140    | `140_RepairThreadAutoSettleColumn.ts`        | Sync repair   |
-| 141    | `141_RepairUpstream57To60AfterFork.ts`       | Sync repair   |
+| 137    | `137_RepairUpstreamMigrationsAfterFork.ts`   | Sync repair   |
+| 138    | `138_RepairThreadTitleStateColumn.ts`        | Sync repair   |
+| 139    | `139_RepairOrchestrationV2AfterFork.ts`      | Sync repair   |
+| 140    | `140_ProjectionThreadsParentThreadId.ts`     | Agent threads |
+| 141    | `141_RepairThreadBranchPullRequestColumn.ts` | Sync repair   |
+| 142    | `142_RepairPullRequestFilesViewedTable.ts`   | Sync repair   |
+| 143    | `143_RepairThreadAutoSettleColumn.ts`        | Sync repair   |
+| 144    | `144_RepairUpstream57To60AfterFork.ts`       | Sync repair   |
 
-Upstream owns 1–133. Since upstream added a startup check (`assertV2MigrationsCanRun` in
-`Migrations.ts`), a recorded name that differs from this build's name at the same id (55 and
-up) stops the server. A repair migration cannot fix that, because the check runs before any
-migration. So a clash is fixed by `reconcileForkMigrationLedger.ts`, which runs before the
-check. Wherever an earlier generation recorded the fork block (61–68 from the v0.0.46 sync, 63–70
+Upstream owns 1–136. Upstream's history check (`checkMigrationHistory` in `Migrations.ts`)
+stops the server when a recorded name differs from this build's name at the same id (55 and
+up). A repair migration cannot fix that, because the check runs before any migration. Since
+v0.1.16 the check is a pure function that also runs outside startup (service preflight, the
+desktop recovery window, track switches), before anything may be written. So a clash is fixed in
+two places in `reconcileForkMigrationLedger.ts` that must agree: `reconciledForkHistory` tells the
+check what the ledger will look like, the way upstream's `reconciledV2PreviewHistory` does, and
+`reconcileForkMigrationLedger` then rewrites the ledger when migrations run. Wherever an earlier generation recorded the fork block (61–68 from the v0.0.46 sync, 63–70
 from the v0.1.1 sync, 68–75 from the v0.1.1 ledger fix, 70–77 from the v0.1.3 sync, 78–85 from
-the v0.1.6 sync, 81–88 from the v0.1.7 sync, 96–103 from the v0.1.10 sync, 103–110 from the v0.1.11 sync, 120–127 from the v0.1.13 sync), it replays the upstream 61–80 migrations that
+the v0.1.6 sync, 81–88 from the v0.1.7 sync, 96–103 from the v0.1.10 sync, 103–110 from the v0.1.11 sync, 120–127 from the v0.1.13 sync, 134–141 from the v0.1.14 sync), it replays the upstream 61–80 migrations that
 generation skipped, safely twice, and **deletes** the fork rows. The runner then applies upstream
-81–133 normally (one transaction each) and the fork block again at 134–141, which is safe because
+81–136 normally (one transaction each) and the fork block again at 137–144, which is safe because
 every fork migration is idempotent. The ledger then matches a fresh database. Fresh databases run
-upstream 1–133 and the fork's 134–141 do nothing harmful.
+upstream 1–136 and the fork's 137–144 do nothing harmful.
 Since the v0.1.11 sync, prefer that delete-and-rerun shape over replaying new upstream migrations
 inside the reconcile: upstream's own runner gives each migration its own transaction and progress log. Older ledgers (fork block at 50–54 or 55–60) are
 left to the migrator and the startup check, because the replays need the V2 tables those
 ledgers do not have yet.
+The v0.1.16 sync added upstream 134–136 (link label search text refresh, scheduled task gate
+script, dropped unused node and turn item indexes) and moved the block from 134–141 to 137–144.
 The v0.1.14 sync added upstream 120–133 (peer link reachability errors, agent feedback error
 code, workflow receipts, tag and reference indexes, pull request thread index, scheduled task
 outcomes and prompt index, restart continuation index, pending settle scripts, message search
@@ -88,11 +93,11 @@ the 4.6 GB Mac database).
 Older history: the v0.1.1 sync added upstream 63–67 (drop unused V1 projections, canonicalise
 thread PR links, Codex usage index, settled-timestamp repair, webhook dedupe) below the fork's
 block, and moved the block from 63–70 to 68–75. The v0.0.46 sync moved the fork's old 57–60 up.
-Under today's numbers: 141 runs upstream 57 (only when `scheduled_tasks.webhook_token` is
-missing) and 58–60, and 136 runs upstream 55 (only when `orchestration_v2_events` is missing)
-and upstream 56. Both rename ledger rows to upstream's names. 140 reruns upstream 54, 139 replays
-upstream 53, 135 adds `title_state_json` for databases that recorded the fork's own 52, and 134
-reapplies upstream 50–51 for databases that recorded the fork's old 50–54. 137 keeps
+Under today's numbers: 144 runs upstream 57 (only when `scheduled_tasks.webhook_token` is
+missing) and 58–60, and 139 runs upstream 55 (only when `orchestration_v2_events` is missing)
+and upstream 56. Both rename ledger rows to upstream's names. 143 reruns upstream 54, 142 replays
+upstream 53, 138 adds `title_state_json` for databases that recorded the fork's own 52, and 137
+reapplies upstream 50–51 for databases that recorded the fork's old 50–54. 140 keeps
 `projection_threads.parent_thread_id`; the v1 thread importer
 (`orchestration-v2/legacy/LegacyV1ThreadImporter.ts`) maps it to `createdBy: "agent"` when old
 threads are copied into the new orchestrator on first start. Databases still on a ledger from
@@ -105,9 +110,10 @@ numbers clash:
 1. Take upstream's files and numbers as they are.
 2. Move fork migrations to numbers after upstream's last one. Keep them idempotent
    (`IF NOT EXISTS`, or a `PRAGMA table_info` check).
-3. Update `reconcileForkMigrationLedger.ts`: apply each upstream migration a fork database
-   skipped, safely twice, then move the fork ledger rows to their new ids. It must run before
-   the startup check, so a repair migration is no longer enough.
+3. Update `reconcileForkMigrationLedger.ts`: raise `FORK_FIRST_ID`, so the last generation
+   counts as an old one. `reconciledForkHistory` and `reconcileForkMigrationLedger` share that
+   constant; both drop the old fork rows and the runner applies the rest. Add the generation to
+   `reconcileForkMigrationLedger.test.ts`.
 4. Test on a `VACUUM INTO` copy of `~/.t3/userdata/state.sqlite`, never on the live file.
 
 ## Hot files
@@ -117,10 +123,10 @@ Many fork entries touch these files. Expect conflicts here on each sync.
 | File                                                       | Entries                                      |
 | ---------------------------------------------------------- | -------------------------------------------- |
 | `apps/web/src/components/ChatView.tsx`                     | Message fork                                 |
-| `apps/web/src/components/chat/MessagesTimeline.tsx`        | Message fork, Branding                       |
-| `apps/web/src/components/chat/TimelineUserMessageRow.tsx`  | Message fork, Branding                       |
+| `apps/web/src/components/chat/MessagesTimeline.tsx`        | Message fork                                 |
+| `apps/web/src/components/chat/TimelineUserMessageRow.tsx`  | Message fork                                 |
 | `apps/web/src/components/Sidebar.tsx`                      | Agent threads, Sidebar filter, Sidebar style |
-| `apps/web/src/components/sidebar/SidebarThreadRow.tsx`     | Agent threads, Sidebar style, Branding       |
+| `apps/web/src/components/sidebar/SidebarThreadRow.tsx`     | Agent threads, Sidebar style                 |
 | `apps/web/src/components/pullRequest/PullRequestsPage.tsx` | Sidebar filter                               |
 | `apps/web/src/index.css`                                   | Sidebar style, Radius, Quieter tool rows     |
 | `apps/server/src/ws.ts`                                    | Agent ports, GitHub account                  |
@@ -129,7 +135,7 @@ Many fork entries touch these files. Expect conflicts here on each sync.
 
 ## Remote server (VPS) deploy
 
-The fork's server side (GitHub account per repo, agent ports, and repair migrations 134–141)
+The fork's server side (GitHub account per repo, agent ports, and repair migrations 137–144)
 only runs on a machine that has the **fork build**. Every path that
 installs a server for you pulls **upstream** `t3` from npm instead: `npx t3 …`,
 `t3 service install|update`, and the desktop "SSH environment" mode. Upstream looks the
@@ -214,8 +220,7 @@ Move it into `scripts/` when it stabilises.
   and show a warning in the provider card.
 - Database: migration 103 repairs databases that previously ran the fork's clashing 50–54
   sequence. Test upgrades on a snapshot before each deploy; see [Migrations](#migrations).
-- Check after each deploy: `~/.t3/userdata/logs/boot-service.log` prints "Spindle", the
-  `$` picker lists user skills inside a worktree thread, and a repo with `gh.account` set
+- Check after each deploy: the `$` picker lists user skills inside a worktree thread, and a repo with `gh.account` set
   shows its pull requests.
 
 ### Open in editor from a remote environment
@@ -255,6 +260,10 @@ Host <hostname>.local
   restarting a ready catalog") fail with the fork: the real `service.json` read on each
   connection shifts their TestClock timing (one extra catalog read). Three other cases in that file
   also fail on plain upstream on the 2-core VPS.
+- Sync note (v0.1.16): upstream's new `driver.test.ts` case "cold version probe plus server
+  startup exceed 10 seconds" passed `environment: []`, so it attached to a real `service.json` on
+  the Mac and never started the managed server. It now sets `XDG_STATE_HOME` like the other cases.
+  Give every new upstream case that creates a driver the same variable.
 - Key files: `packages/provider-opencode/src/server/v2/OpenCode2Server.ts`
   (`discoverService`), `packages/provider-opencode/src/server/driver.ts` (provides `FileSystem`
   and `Path`), `packages/provider-opencode/src/server/OpenCodeServerOwner.ts`
@@ -305,6 +314,9 @@ Host <hostname>.local
 - Sync note (v0.1.14): `agentContextBudget.json` `mcpToolListJsonBytes` is 63276 after the
   routing-notes sentence (upstream is 63244; it was 62167 vs 62135 at v0.1.13). A sync grows it with upstream's text, so the PR needs
   the `agent-context-increase` label. Raise it only with the fork's addition; run the evals before cutting text.
+- Sync note (v0.1.16): the budget is 64197 (upstream 64165). `evals/mcp-tool-use/backgroundWait.ts`
+  builds the orchestrator toolkit, so it now provides `ServerSettings.layerTest()` for the
+  routing-notes read.
 
 ### Local agent worktrees are not test inputs (direct commit)
 
@@ -344,6 +356,7 @@ Host <hostname>.local
   server's unbounded thread snapshot endpoint, not the bounded client window.
 - Key files: `packages/client-runtime/src/{threadTranscript,state/fullThreadHistory}.ts`,
   `apps/web/src/components/threadTranscriptCopy.ts`, `threadActionMenu.logic.ts`, `Sidebar.tsx`,
+  `apps/web/src/hooks/useThreadActionMenu.ts`,
   `apps/mobile/src/state/threads.ts`.
 - Tests: `threadTranscript.test.ts`, `threadActionMenu.logic.test.ts`.
 - Check: right-click a thread and copy the transcript. Paste shows all turns.
@@ -351,6 +364,10 @@ Host <hostname>.local
   the `ThreadSnapshotLoader` service, which returns only a bounded window. The fork's
   `fetchFullThreadSnapshot` in `fullThreadHistory.ts` calls the same `threadSnapshot` endpoint
   directly.
+- Sync note (v0.1.16): upstream split the menus (`buildSidebarThreadMenuItems` for a sidebar
+  row, `buildThreadActionMenuItems` for the open thread) and builds both Copy submenus from
+  `copyChildren`. The fork's Transcript item is the last entry there, so both menus show it;
+  `useThreadActionMenu.ts` handles it for the open thread and `Sidebar.tsx` for a row.
 - Warning: mobile `use-copy-thread-transcript.ts` is up to date but has no menu entry; it lost
   its caller in an earlier sync. It is listed as a knip entry so the file stays.
 - Drop when: upstream adds a copy transcript action.
@@ -381,6 +398,14 @@ Host <hostname>.local
   `resolveSidebarProjectScopeKeys` from `sidebarProjectGrouping.ts`, `pickableProjectGroups`,
   and the `data-selected={undefined}` rows. `resolveSidebarProjectScopeSelection` in
   `Sidebar.logic.ts` maps the combobox value to the stored keys.
+- Sync note (v0.1.16): upstream moved the sidebar's project menu into
+  `sidebar/SidebarProjectScopeMenu.tsx` (a single-value combobox that toggles on Shift-click)
+  and `resolveSidebarProjectScope` now returns the chosen groups too. The fork took all of it
+  and dropped its inline `multiple` combobox with `filterSidebarProjectScopeItems` and
+  `resolveSidebarProjectScopeSelection`. The one fork line left in the sidebar is in that
+  component's `onValueChange`: any mouse click on a project toggles it, not only a Shift-click.
+  Enter still picks one project and closes the menu. On the pull requests page a pasted pull
+  request URL resolves against the scoped project only when the scope names exactly one.
 - Sync note: upstream compiles the sidebar and the pull requests page with the React Compiler
   and no manual `useMemo`/`useCallback`. The fork's scope lives in the same plain style: the PR
   page's `usePullRequestScope` reads `projectIds`, and the sidebar passes the sorted scope keys
@@ -400,11 +425,11 @@ Host <hostname>.local
   SIGKILL after 2 s; the server re-scans first so only a current agent port can be hit).
 - How ports are found: live, no bookkeeping. Linux: `ss -ltnpH` + `/proc/<pid>/cwd`; macOS:
   `lsof` + `lsof -d cwd`. `ps` gives the process tree. A port is kept when its process is a
-  child of the Spindle server (agents and their shells are) or when its folder is inside a
+  child of the T3 Code server (agents and their shells are) or when its folder is inside a
   project root or thread worktree (catches detached servers). The server's own port and system
   services are dropped. Windows returns an empty list with `supported: false`.
 - "All" switch in the popover header (#46): the same scan keeps everything else too, as origin
-  `system` (a distro postgres, another service, the Spindle server itself), so a user can see
+  `system` (a distro postgres, another service, the T3 Code server itself), so a user can see
   what already holds a port. The choice is remembered per client in `localStorage`
   (`t3code:agent-ports:show-all`). System rows have no stop button, and `stop` re-scans in the
   agent scope on the server, so they can never be signalled.
@@ -511,6 +536,9 @@ Host <hostname>.local
   the repository account first, then `saved(host)`, then falls back to `hostChoice`. `driver.ts`
   provides `GitHubAppAccess.layer` under `layerWithRepositoryAccounts`. `GitHubAccount`'s
   `layer`, `GITHUB_ACCOUNT_CONFIG_KEY`, and `withRepositoryAccount` stay module-private.
+- Sync note (v0.1.16): the credentials test harness now names `personal` as gh's active login,
+  so the fork's `gh.account` test uses `client`. Upstream's lint wants
+  `oxlint-disable effecttsgo/<rule> -- reason` in place of `@effect-diagnostics` comments.
 - Check: in a repo with `gh.account` set to a non-default account, the pull request list loads.
 - Drop when: upstream supports several `gh` accounts.
 
@@ -552,53 +580,16 @@ Host <hostname>.local
 - The branch selector's own trigger label is deliberately _not_ in the code font: that spot took
   upstream wholesale in the 2026-09-21 sync, since the label doubles as the "Select ref" placeholder.
 
-### App name without a stage suffix (#43)
+### Upstream branding (2026-12-13)
 
-- What: the stable desktop build is named `Spindle`, not `Spindle (Beta)`. Dev and Nightly keep
-  their suffix so builds stay easy to tell apart. Upstream's stable stage label is `Beta` since
-  v0.1 (`Alpha` before); only the display name drops it. Upstream renaming the stage again
-  silently brings the suffix back, so check the `=== "Beta"` tests after each sync.
-- Key files: `apps/desktop/package.json` (`productName`), `apps/desktop/src/app/DesktopEnvironment.ts`,
-  `apps/desktop/src/app/DesktopAppIdentity.ts` (the runtime `setName` is `Spindle` for the stable
-  build; upstream uses `<base> <stage>` so the User-Agent token stays valid, and `Spindle` is valid),
-  `apps/desktop/scripts/electron-launcher.mjs`, `apps/web/src/branding.logic.ts`, `apps/web/index.html`.
-- Tests: `apps/web/src/branding.test.ts`, `apps/desktop/src/app/{DesktopEnvironment,DesktopAppIdentity}.test.ts`,
-  `scripts/build-desktop-artifact.test.ts` (the identity test also fixes the legacy user-data path,
-  which is `T3 Code (Alpha)` on real installs).
-- Check: the menu bar, window title, and About panel say `Spindle`; a `-nightly` version says `Spindle (Nightly)`.
-- Sync note (v0.1.6): upstream removed `linuxWmClass` from `DesktopEnvironment`; its test no
-  longer asserts it. The two Linux icon-spelling tests skip on a case-insensitive filesystem
-  (macOS), where both names are the same file.
-- Warning: the app bundle is `Spindle.app`. Remove the old `Spindle (Alpha).app` by hand after
-  the first install. User data is not affected (it lives under `~/.t3`).
-- Warning: since v0.1.11 upstream translates the UI (`gt-react`, catalogs in
-  `apps/{web,mobile,desktop}/src/i18n/translations/*.json`, checked by `vp run i18n:check`).
-  Catalog keys are hashes of the English text, so renaming a translated `T3 Code` string means
-  regenerating every locale. The v0.1.11 sync took upstream's translated strings as `T3 Code` and
-  kept `Spindle` only in plain strings: the wordmarks (web sidebar, standalone page, mobile title),
-  client labels, the mobile permission prompts, the triage CLI, relay errors and title prompts.
-- Warning: the fork also says `Spindle` in many UI strings, the agent instructions, and the Codex
-  client name (`CodexProvider.ts`). Upstream's recorded Codex replay fixtures expect
-  `clientInfo.name: "T3 Code"`, so Codex replay tests such as
-  `OrchestratorMcpToolkit.integration.test.ts` fail on the fork with a frame mismatch. New
-  upstream strings arrive as `T3 Code`; the fork renames them only where a sync conflicts.
-- Sync note (v0.1.10): the agent-started mark is `BotIcon` on web and `SymbolView name="robot"`
-  on mobile, because upstream's `t3code/no-sparkles-icon` lint rule bans Sparkles. Spindle also
-  shows up in `providerMaintenanceRunner` messages and `useOpenLocalWorkspace`'s add-project
-  error.
-
-### Brand icons from one master SVG (direct commit)
-
-- What: every Spindle icon is generated from `assets/spindle/logo.svg` by
-  `scripts/export-brand-icons.ts` (`icons:export`, `icons:check`): desktop/iOS/Android/web/
-  favicon renditions, the three `app-icon.icon` projects, and `packages/shared/src/spindleMark.ts`.
-  Upstream's newer `scripts/export-android-icons.ts` is intentionally not used.
-- Key files: `scripts/export-brand-icons.ts`, `assets/spindle/logo.svg`,
-  `packages/shared/src/spindleMark.ts`, `apps/web/src/components/SpindleMark.tsx`,
-  `apps/mobile/src/components/SpindleMark.tsx`.
-- Tests: `scripts/spindle-brand-assets.test.ts`.
-- Check: `vp run icons:check` passes; `vp run icons:export` leaves the tree unchanged.
-- Drop when: upstream's Icon Composer exporter can render the Spindle master SVG.
+- What: the fork no longer carries its own name or icons. The `Spindle` name, the SpindleMark
+  components, `assets/spindle` and the fork's icon exporter were removed; every brand surface
+  (app name, icons, wordmarks, agent instructions, client labels, docs) is upstream's file again.
+  The stable desktop build is `T3 Code (Beta).app`, as upstream names it.
+- Warning: an older fork build is installed as `Spindle.app`. Remove it by hand after the first
+  install. User data is not affected (it lives under `~/.t3` and `Application Support/t3code*`).
+- Warning: the Mac and VPS deploy folders are still called `~/spindle`. They are paths, not
+  branding; renaming them means editing `deploy.sh` and the systemd unit together.
 
 ### Hide "Add action" until a project has actions (direct commit)
 
@@ -619,7 +610,7 @@ Host <hostname>.local
 - Check: open the download page. The Terminal section shows the checkout command, not `npx t3`.
 - Warning: this conflicts on every sync while upstream keeps improving its installers. Keep the
   fork side unless the fork starts publishing its own package or install script.
-- Drop it when: Spindle ships a real installer or npm package of its own.
+- Drop it when: the fork ships a real installer or npm package of its own.
 
 ### Desktop build needs `.env` (direct commit)
 
@@ -634,7 +625,7 @@ Host <hostname>.local
 - Tests: `scripts/lib/cloud-config-guard.test.ts`.
 - Sync note (v0.1.6): `resolvePublicConfig` became private in `public-config.ts`; the guard now
   calls `loadRepoEnv` and checks the canonical keys it returns.
-- Check: after a build, `grep -a -c relay.t3.codes Spindle.app/Contents/Resources/app.asar`
+- Check: after a build, `grep -a -c relay.t3.codes "T3 Code (Beta).app/Contents/Resources/app.asar"`
   inside the mounted DMG is above 0.
 - Drop it when: never, while the fork builds its own desktop app.
 

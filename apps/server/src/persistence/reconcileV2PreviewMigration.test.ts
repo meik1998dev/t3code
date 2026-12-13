@@ -115,7 +115,7 @@ describe("V2 preview upgrade", () => {
         [134, "RefreshLinkLabelSearchText"],
         [135, "ScheduledTaskGateScript"],
         [136, "DropUnusedNodeAndTurnItemIndexes"],
-        // Spindle fork migrations (FORK.md "Migrations").
+        // Fork migrations (FORK.md "Migrations").
         [137, "RepairUpstreamMigrationsAfterFork"],
         [138, "RepairThreadTitleStateColumn"],
         [139, "RepairOrchestrationV2AfterFork"],

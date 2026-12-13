@@ -236,7 +236,7 @@ const makeHarness = Effect.fn("TestRemoteAuthorization.makeHarness")(function* (
           ClientCapabilities.ClientPresentation,
           ClientCapabilities.ClientPresentation.of({
             metadata: {
-              label: "Spindle Test",
+              label: "T3 Code Test",
               deviceType: "mobile",
               os: "test",
             },
@@ -899,7 +899,7 @@ describe("RemoteEnvironmentAuthorization", () => {
         for (const [, init] of exchanges) {
           expect(Object.fromEntries(tokenFields(init))).toMatchObject({
             subject_token: BOOTSTRAP.credential,
-            client_label: "Spindle Test",
+            client_label: "T3 Code Test",
             client_device_type: "mobile",
             client_os: "test",
           });

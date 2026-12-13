@@ -6,7 +6,7 @@ import {
 import * as Effect from "effect/Effect";
 
 /**
- * Spindle keeps agent-started work one level deep: only threads a person
+ * The fork keeps agent-started work one level deep: only threads a person
  * started (or imported history) may start or delegate more threads. Threads
  * an agent launched and delegated children can still read, rename and link
  * pull requests through the same tools.

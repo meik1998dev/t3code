@@ -277,9 +277,9 @@ describe("GitHubCredentials", () => {
       const credentials = yield* GitHubCredentials.GitHubCredentials;
       const credential = yield* credentials
         .get("github.com")
-        .pipe(Effect.provideService(GitHubCredentials.RepositoryGitHubAccount, "personal"));
-      expect(Redacted.value(credential.token)).toBe("token-for-personal");
-      expect(calls).toEqual([["auth", "token", "--hostname", "github.com", "--user", "personal"]]);
+        .pipe(Effect.provideService(GitHubCredentials.RepositoryGitHubAccount, "client"));
+      expect(Redacted.value(credential.token)).toBe("token-for-client");
+      expect(calls).toEqual([["auth", "token", "--hostname", "github.com", "--user", "client"]]);
     }).pipe(Effect.provide(layer));
   });
 

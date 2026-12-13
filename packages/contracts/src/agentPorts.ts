@@ -1,6 +1,6 @@
 /**
  * Agent ports: TCP listeners an agent session opened on an environment. The server keeps a
- * listener when its process descends from the Spindle server or its cwd is inside a project
+ * listener when its process descends from the T3 Code server or its cwd is inside a project
  * workspace/thread worktree; `scope: "all"` also keeps the rest as read-only `system` rows.
  */
 import * as Schema from "effect/Schema";

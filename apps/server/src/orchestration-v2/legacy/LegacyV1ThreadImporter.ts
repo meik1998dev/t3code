@@ -63,7 +63,7 @@ interface LegacyThreadRow {
   readonly branch_pull_request_json: string | null;
   readonly active_order_key: string | null;
   readonly deleted_at: string | null;
-  /** Spindle fork migration 57; set when an agent started the thread. */
+  /** Fork migration 57; set when an agent started the thread. */
   readonly parent_thread_id: string | null;
 }
 
@@ -221,7 +221,7 @@ function importedThread(row: LegacyThreadRow, importedAt: DateTime.Utc): Orchest
     !pullRequests.some((link) => threadPullRequestKeysEqual(link, legacyLink))
       ? [...pullRequests, legacyLink]
       : pullRequests;
-  // Spindle: v1 threads an agent started keep their mark, so they still
+  // Fork: v1 threads an agent started keep their mark, so they still
   // cannot start more threads after the import.
   const agentStarted = row.parent_thread_id !== null;
   return {

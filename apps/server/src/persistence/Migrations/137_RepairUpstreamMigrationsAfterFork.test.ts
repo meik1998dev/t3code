@@ -29,7 +29,7 @@ it.layer(NodeSqliteClient.layer({ filename: ":memory:" }))(
         const ran = yield* runMigrations();
         assert.deepStrictEqual(
           ran.map(([id]) => id),
-          Array.from({ length: 87 }, (_, index) => 55 + index),
+          Array.from({ length: 90 }, (_, index) => 55 + index),
         );
 
         // Every repair must also be safe when a database already has the schema.

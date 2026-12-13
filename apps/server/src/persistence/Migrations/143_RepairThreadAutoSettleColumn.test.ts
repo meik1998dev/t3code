@@ -14,7 +14,7 @@ it.layer(NodeSqliteClient.layer({ filename: ":memory:" }))(
         yield* runMigrations({ toMigrationInclusive: 119 });
         // A fork database at 119 never ran upstream's 54.
         yield* sql`ALTER TABLE projection_threads DROP COLUMN auto_settle_disabled_at`;
-        yield* runMigrations({ toMigrationInclusive: 140 });
+        yield* runMigrations({ toMigrationInclusive: 143 });
         const columns = yield* sql<{ readonly name: string }>`
           PRAGMA table_info(projection_threads)
         `;

@@ -88,8 +88,7 @@ export function scopeToRepositoryAccounts<S extends object>(
             const cwd =
               typeof input === "object" && input !== null && "cwd" in input ? input.cwd : null;
             if (typeof cwd !== "string" || !Effect.isEffect(result)) return result;
-            // The wrapped method's own types are restored by the `S` return type.
-            // @effect-diagnostics-next-line anyUnknownInErrorContext:off
+            // oxlint-disable-next-line effecttsgo/any-unknown-in-error-context -- the `S` return type restores the wrapped method's own types
             return withRepositoryAccount(account, cwd)(result);
           };
   }

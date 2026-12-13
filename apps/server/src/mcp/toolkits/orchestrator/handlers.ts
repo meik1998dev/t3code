@@ -33,7 +33,7 @@ const handlers = {
       const scope = yield* McpInvocationContext.McpInvocationContext;
       const service = yield* OrchestratorMcpService.OrchestratorMcpService;
       const capabilities = yield* service.capabilities(scope, input);
-      // Spindle: read on every call so Settings edits apply to running sessions.
+      // Fork: read on every call so Settings edits apply to running sessions.
       const settings = yield* ServerSettings.ServerSettingsService;
       const routingNotes = yield* settings.getSettings.pipe(
         Effect.map((current) => current.threadRoutingNotes),

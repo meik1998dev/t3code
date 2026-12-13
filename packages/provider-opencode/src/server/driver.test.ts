@@ -573,7 +573,7 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
           instanceId: ProviderInstanceId.make("opencode-cold-start-usage"),
           usageAccess: Effect.succeed(true),
           displayName: undefined,
-          environment: [],
+          environment: [{ name: "XDG_STATE_HOME", value: emptyStateHome, sensitive: false }],
           enabled: true,
           config: OpenCodeDriver.defaultConfig(),
         }).pipe(

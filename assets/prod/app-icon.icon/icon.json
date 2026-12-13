@@ -1,23 +1,22 @@
 {
   "fill": {
-    "solid": "srgb:0.08235,0.08235,0.08235,1.00000"
+    "solid": "display-p3:0.00000,0.00000,0.00000,1.00000"
   },
   "groups": [
     {
       "layers": [
         {
-          "image-name": "mark.svg",
-          "name": "Spindle",
-          "glass": true,
+          "image-name": "text.svg",
+          "name": "Text",
           "position": {
-            "scale": 1,
+            "scale": 8.5,
             "translation-in-points": [0, 0]
           }
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.35
+        "opacity": 0.5
       },
       "translucency": {
         "enabled": true,

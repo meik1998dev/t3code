@@ -22,7 +22,7 @@ const DEFAULT_FULL_THREAD_SNAPSHOT_TIMEOUT_MS = 20_000;
 
 class FullThreadHistoryError extends Schema.TaggedError<FullThreadHistoryError>()(
   "FullThreadHistoryError",
-  { message: Schema.String },
+  { message: Schema.String, cause: Schema.optionalKey(Schema.Defect()) },
 ) {}
 
 const fetchFullThreadSnapshot = Effect.fn("fullThreadHistory.fetchSnapshot")(function* (input: {
@@ -78,7 +78,8 @@ export function createFullThreadHistoryCommand<R, E>(
         remoteAuthorization,
       }).pipe(
         Effect.mapError(
-          () => new FullThreadHistoryError({ message: "Could not load the full chat history." }),
+          (cause) =>
+            new FullThreadHistoryError({ message: "Could not load the full chat history.", cause }),
         ),
       );
       return snapshot.projection satisfies OrchestrationV2ThreadProjection;

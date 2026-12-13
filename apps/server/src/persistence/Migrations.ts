@@ -303,7 +303,7 @@ const migrationEntries = [
   [134, "RefreshLinkLabelSearchText", Migration0134],
   [135, "ScheduledTaskGateScript", Migration0135],
   [136, "DropUnusedNodeAndTurnItemIndexes", Migration0136],
-  // Spindle fork migrations, recorded at 61-68 up to 134-141 by earlier
+  // Fork migrations, recorded at 61-68 up to 134-141 by earlier
   // syncs. reconcileForkMigrationLedger drops those rows so these run again. See FORK.md "Migrations".
   [137, "RepairUpstreamMigrationsAfterFork", Migration0137],
   [138, "RepairThreadTitleStateColumn", Migration0138],
@@ -425,11 +425,7 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   toMigrationInclusive,
 }: RunMigrationsOptions = {}) {
   const progress = yield* Effect.serviceOption(DatabaseMigrationProgress.DatabaseMigrationProgress);
-  const {
-    latest: latestRecordedId,
-    preview,
-    fork,
-  } = yield* checkMigrations(toMigrationInclusive);
+  const { latest: latestRecordedId, preview, fork } = yield* checkMigrations(toMigrationInclusive);
   // The desktop waits past its readiness budget until the finished line follows this one.
   if (preview || fork || latestRecordedId < (toMigrationInclusive ?? BUILD_MIGRATION_HEAD)) {
     yield* Effect.log(DATABASE_MIGRATIONS_STARTED_MESSAGE);

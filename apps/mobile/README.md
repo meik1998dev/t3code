@@ -1,7 +1,7 @@
-# Spindle Mobile
+# T3 Code Mobile
 
-> [!WARNING]
-> Spindle Mobile is currently in development and is not distributed yet. If you want to try it out, you can build it from source.
+> [!NOTE]
+> To install the released app from the App Store or Google Play, see [Mobile app](../../docs/user/install.md#mobile-app). This guide covers building it from source.
 
 ## Quickstart
 
@@ -10,9 +10,9 @@
 
 This app has three variants:
 
-- `development`: Expo dev client, installable side-by-side as `Spindle Dev`
-- `preview`: persistent internal preview build, installable side-by-side as `Spindle Preview`
-- `production`: store/release build as `Spindle`
+- `development`: Expo dev client, installable side-by-side as `T3 Code Dev`
+- `preview`: persistent internal preview build, installable side-by-side as `T3 Code Preview`
+- `production`: store/release build as `T3 Code`
 
 Run commands from `apps/mobile`.
 

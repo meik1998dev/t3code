@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Tests write root env files directly.
+// oxlint-disable effecttsgo/node-builtin-import -- tests write root env files directly.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

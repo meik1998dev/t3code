@@ -1272,7 +1272,7 @@ export function PullRequestsPage() {
     const target = pullRequestLinkPanelTarget({
       url: reference,
       environmentId: scopedEnvironmentId ?? undefined,
-      projectId: scopedProjectId,
+      projectId: scopedProjectIds.length === 1 ? scopedProjectIds[0] : undefined,
       primaryEnvironmentId,
       lendHostProject: true,
     });
